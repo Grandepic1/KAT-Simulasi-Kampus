@@ -5,24 +5,29 @@ if (game?.authenticated) {
     const state = {
         save: game.save,
         leaderboard: game.leaderboard ?? [],
-        pendingEvent: null,
+        latestEvent: null,
     };
 
     const activities = [
-        ['study', 'Belajar', 'IPK +0.05, energi -10, stress +5'],
-        ['assignment', 'Kerjakan Tugas', 'Selesaikan deadline atau review materi'],
-        ['organization', 'Organisasi', 'Relasi +15, energi -10, stress +5'],
-        ['sleep', 'Tidur', 'Energi +25, stress -10'],
-        ['game', 'Main Game', 'Stress -15, energi +5'],
-        ['parttime', 'Part Time', 'Uang +300.000, energi -15'],
+        ['study', '🎓', 'Belajar', '+IPK -Energi', ''],
+        ['assignment', '📝', 'Kerjakan Tugas', '+Tugas -Energi', ''],
+        ['organization', '🏢', 'Organisasi', '+Relasi +Stress', ''],
+        ['sleep', '😴', 'Tidur', '++Energi -Waktu', ''],
+        ['game', '🎮', 'Main Game', '-Stress -Waktu', 'danger'],
+        ['parttime', '💼', 'Part Time', '+Uang -Energi', ''],
     ];
 
     const elements = {
         weekTitle: document.querySelector('#week-title'),
+        weekSubtitle: document.querySelector('#week-subtitle'),
+        progressPercent: document.querySelector('#progress-percent'),
+        progressFill: document.querySelector('#semester-meter-fill'),
+        sideWeek: document.querySelector('#side-week'),
         apChip: document.querySelector('#ap-chip'),
         statsGrid: document.querySelector('#stats-grid'),
         actionGrid: document.querySelector('#action-grid'),
         assignmentList: document.querySelector('#assignment-list'),
+        eventFeed: document.querySelector('#event-feed'),
         historyList: document.querySelector('#history-list'),
         leaderboardList: document.querySelector('#leaderboard-list'),
         achievementList: document.querySelector('#achievement-list'),
@@ -33,7 +38,7 @@ if (game?.authenticated) {
         modal: document.querySelector('#event-modal'),
         eventTitle: document.querySelector('#event-title'),
         eventDescription: document.querySelector('#event-description'),
-        optionButtons: document.querySelectorAll('.option-button'),
+        optionButtons: document.querySelectorAll('.event-choice'),
     };
 
     elements.start?.addEventListener('click', async () => {
@@ -49,7 +54,7 @@ if (game?.authenticated) {
         }
 
         const response = await api(game.routes.endWeek);
-        state.pendingEvent = response.event;
+        state.latestEvent = response.event;
         state.save = response.save;
         state.leaderboard = response.leaderboard ?? state.leaderboard;
         render();
@@ -70,6 +75,7 @@ if (game?.authenticated) {
         renderDashboard();
         renderActions();
         renderAssignments();
+        renderEventFeed();
         renderHistory();
         renderAchievements();
         renderLeaderboard();
@@ -78,23 +84,35 @@ if (game?.authenticated) {
     function renderDashboard() {
         if (!state.save) {
             elements.weekTitle.textContent = 'Belum ada save';
+            elements.weekSubtitle.textContent = 'Pilih jurusan lalu mulai semester baru';
+            elements.progressPercent.textContent = 'Progress: 0%';
+            elements.progressFill.style.width = '0%';
+            elements.sideWeek.textContent = 'Week 0 of 16';
             elements.apChip.textContent = 'AP 0 / 10';
             elements.statsGrid.innerHTML = empty('Pilih jurusan lalu mulai semester baru.');
             return;
         }
 
         const save = state.save;
+        const progress = save.is_finished ? 100 : Math.round(((save.week - 1) / save.max_week) * 100);
+
         elements.weekTitle.textContent = save.is_finished
             ? `Ending: ${save.ending_key}`
             : `Minggu ${save.week} / ${save.max_week}`;
+        elements.weekSubtitle.textContent = save.is_finished
+            ? save.ending_text
+            : deadlineMood(save);
+        elements.progressPercent.textContent = `Progress: ${progress}%`;
+        elements.progressFill.style.width = `${progress}%`;
+        elements.sideWeek.textContent = `Week ${save.week} of ${save.max_week}`;
         elements.apChip.textContent = `AP ${save.action_points} / 10`;
 
         elements.statsGrid.innerHTML = [
-            stat('IPK', save.gpa.toFixed(2), (save.gpa / 4) * 100, save.gpa >= 3.5 ? 'good' : save.gpa < 2.5 ? 'danger' : 'warn'),
-            stat('Energi', save.energy, save.energy, save.energy > 60 ? 'good' : save.energy < 25 ? 'danger' : 'warn'),
-            stat('Stress', save.stress, save.stress, save.stress >= 80 ? 'danger' : save.stress >= 55 ? 'warn' : 'good'),
-            stat('Uang', money(save.money), Math.min(100, save.money / 20000), save.money < 200000 ? 'danger' : 'good'),
-            stat('Relasi', save.relation, save.relation, save.relation > 60 ? 'good' : 'warn'),
+            status('🎓', 'IPK', save.gpa.toFixed(2), save.gpa >= 3.5 ? 'good' : save.gpa < 2.5 ? 'danger' : ''),
+            status('⚡', 'Energi', `${save.energy}/100`, save.energy > 60 ? 'good' : save.energy < 25 ? 'danger' : ''),
+            status('😵', 'Stress', `${save.stress}/100`, save.stress >= 80 ? 'danger' : ''),
+            status('💰', 'Uang', compactMoney(save.money), 'warn'),
+            status('🤝', 'Relasi', `${save.relation}/100`, ''),
         ].join('');
     }
 
@@ -121,14 +139,15 @@ if (game?.authenticated) {
 
         elements.actionGrid.classList.remove('finished');
         const disabled = state.save.action_points <= 0;
-        elements.actionGrid.innerHTML = activities.map(([id, title, description]) => `
-            <button class="action-button" data-activity="${id}" ${disabled ? 'disabled' : ''} type="button">
+        elements.actionGrid.innerHTML = activities.map(([id, emoji, title, description, tone]) => `
+            <button class="activity-button ${tone}" data-activity="${id}" ${disabled ? 'disabled' : ''} type="button">
+                <span class="emoji">${emoji}</span>
                 <strong>${title}</strong>
                 <small>${description}</small>
             </button>
         `).join('');
 
-        elements.actionGrid.querySelectorAll('.action-button').forEach((button) => {
+        elements.actionGrid.querySelectorAll('.activity-button').forEach((button) => {
             button.addEventListener('click', async () => {
                 const url = game.routes.action.replace('__ACTIVITY__', button.dataset.activity);
                 await request(url);
@@ -142,16 +161,76 @@ if (game?.authenticated) {
         const assignments = state.save?.assignments ?? [];
 
         if (!assignments.length) {
-            elements.assignmentList.innerHTML = empty('Tidak ada tugas aktif. Jangan terlalu nyaman.');
+            elements.assignmentList.innerHTML = `
+                <article class="task-card">
+                    <div class="task-header">
+                        <h3>Tidak ada tugas aktif</h3>
+                        <span class="deadline-badge">Aman</span>
+                    </div>
+                    <div class="task-progress">
+                        <div class="task-progress-track"><div class="task-progress-fill" style="width: 0%"></div></div>
+                        <span>0%</span>
+                    </div>
+                </article>
+            `;
             return;
         }
 
-        elements.assignmentList.innerHTML = assignments.map((assignment) => `
-            <div class="assignment-item">
-                <strong>${escapeHtml(assignment.title)}</strong>
-                <span class="deadline-chip">${assignment.weeks_left} minggu</span>
-            </div>
-        `).join('');
+        elements.assignmentList.innerHTML = assignments.map((assignment) => {
+            const urgent = assignment.weeks_left <= 1;
+            const progress = Math.max(15, Math.min(90, (4 - assignment.weeks_left) * 25));
+            return `
+                <article class="task-card ${urgent ? 'urgent' : ''}">
+                    <div class="task-header">
+                        <h3>${escapeHtml(assignment.title.replace('Tugas ', ''))}</h3>
+                        <span class="deadline-badge">${urgent ? '⚠ Besok' : `Deadline ${assignment.weeks_left} weeks`}</span>
+                    </div>
+                    <div class="task-progress">
+                        <div class="task-progress-track"><div class="task-progress-fill" style="width: ${progress}%"></div></div>
+                        <span>${progress}%</span>
+                    </div>
+                </article>
+            `;
+        }).join('');
+    }
+
+    function renderEventFeed() {
+        if (!state.latestEvent) {
+            elements.eventFeed.innerHTML = `
+                <article class="event-feed-card">
+                    <span class="material-symbols-outlined danger">campaign</span>
+                    <div>
+                        <strong>Belum ada event</strong>
+                        <p>Akhiri minggu untuk memunculkan event acak.</p>
+                    </div>
+                </article>
+                <article class="event-feed-card">
+                    <span class="material-symbols-outlined">computer</span>
+                    <div>
+                        <strong>Planner Siap</strong>
+                        <p>Jaga energi dan stress sebelum deadline menumpuk.</p>
+                    </div>
+                </article>
+            `;
+            return;
+        }
+
+        elements.eventFeed.innerHTML = `
+            <article class="event-feed-card">
+                <span class="material-symbols-outlined danger">campaign</span>
+                <div>
+                    <strong>${escapeHtml(state.latestEvent.title)}</strong>
+                    <p>${escapeHtml(state.latestEvent.description)}</p>
+                </div>
+            </article>
+            <article class="event-feed-card">
+                <span class="material-symbols-outlined">computer</span>
+                <div>
+                    <strong>Status Minggu Ini</strong>
+                    <p>AP tersisa ${state.save?.action_points ?? 0}. Pilih aktivitas sebelum minggu ditutup.</p>
+                </div>
+            </article>
+        `;
     }
 
     function renderHistory() {
@@ -164,8 +243,11 @@ if (game?.authenticated) {
 
         elements.historyList.innerHTML = history.map((item) => `
             <div class="history-item">
-                ${escapeHtml(item.text)}
                 <small>Minggu ${item.week}</small>
+                <div>
+                    <strong>${escapeHtml(item.text)}</strong>
+                    <p>Status tersimpan otomatis di save game.</p>
+                </div>
             </div>
         `).join('');
     }
@@ -182,7 +264,7 @@ if (game?.authenticated) {
                     <strong>${index + 1}. ${escapeHtml(entry.player_name)}</strong>
                     <small>${escapeHtml(entry.major)} - ${escapeHtml(entry.ending_key)} - IPK ${Number(entry.gpa).toFixed(2)}</small>
                 </span>
-                <span class="deadline-chip">${entry.final_score}</span>
+                <span class="score-pill">${entry.final_score}</span>
             </li>
         `).join('');
     }
@@ -196,7 +278,7 @@ if (game?.authenticated) {
         }
 
         elements.achievementList.innerHTML = achievements.map((achievement) => `
-            <div class="leaderboard-item">
+            <div class="achievement-item">
                 <span>
                     <strong>${escapeHtml(achievement.title)}</strong>
                     <small>Minggu ${achievement.week}</small>
@@ -208,8 +290,8 @@ if (game?.authenticated) {
     function openEvent(event) {
         elements.eventTitle.textContent = event.title;
         elements.eventDescription.textContent = event.description;
-        elements.optionButtons[0].textContent = `A. ${event.option_a} (${effectText(event.effect_a)})`;
-        elements.optionButtons[1].textContent = `B. ${event.option_b} (${effectText(event.effect_b)})`;
+        elements.optionButtons[0].innerHTML = `<strong>${escapeHtml(event.option_a)}</strong><span>${escapeHtml(effectText(event.effect_a))}</span>`;
+        elements.optionButtons[1].innerHTML = `<strong>${escapeHtml(event.option_b)}</strong><span>${escapeHtml(effectText(event.effect_b))}</span>`;
         elements.modal.hidden = false;
     }
 
@@ -242,14 +324,12 @@ if (game?.authenticated) {
         return data;
     }
 
-    function stat(label, value, percent, tone) {
-        const width = Math.max(0, Math.min(100, percent));
-
+    function status(emoji, label, value, tone) {
         return `
-            <article class="stat-card">
+            <article class="status-card">
+                <span class="emoji">${emoji}</span>
                 <span>${label}</span>
-                <strong>${value}</strong>
-                <div class="meter"><div class="meter-fill ${tone}" style="width:${width}%"></div></div>
+                <strong class="${tone}">${value}</strong>
             </article>
         `;
     }
@@ -264,6 +344,21 @@ if (game?.authenticated) {
             currency: 'IDR',
             maximumFractionDigits: 0,
         }).format(value);
+    }
+
+    function compactMoney(value) {
+        if (Math.abs(value) >= 1000000) {
+            return `Rp ${(value / 1000000).toFixed(value % 1000000 === 0 ? 0 : 1)}M`;
+        }
+        return money(value).replace(/\s/g, ' ');
+    }
+
+    function deadlineMood(save) {
+        const nextDeadline = (save.assignments ?? []).reduce((min, assignment) => Math.min(min, assignment.weeks_left), 99);
+        if (nextDeadline <= 1) return 'Deadline kritis. Kerjakan tugas sebelum akhir minggu.';
+        if (save.stress >= 80) return 'Burnout semakin dekat. Istirahat perlu diprioritaskan.';
+        if (save.gpa >= 3.75) return 'Performa akademik kuat. Jaga ritme sampai UAS.';
+        return 'Ujian Tengah Semester Semakin Dekat';
     }
 
     function notify(message) {
@@ -285,7 +380,7 @@ if (game?.authenticated) {
                 const formatted = key === 'money' ? money(value) : value;
                 return `${label} ${value > 0 ? '+' : ''}${formatted}`;
             })
-            .join(', ');
+            .join(' | ');
     }
 
     function escapeHtml(value) {

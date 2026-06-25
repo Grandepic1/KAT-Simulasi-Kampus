@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+
+<html class="light" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Daftar - Campus Survival Simulator</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Domine:wght@400;700&amp;family=Inter:wght@400;500&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "outline": "#70787d",
+                        "on-primary-fixed-variant": "#004d66",
+                        "on-error": "#ffffff",
+                        "secondary-fixed": "#ffdf96",
+                        "on-primary-fixed": "#001e2b",
+                        "surface-container-low": "#f3f3f3",
+                        "primary": "#00475e",
+                        "on-primary": "#ffffff",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary-container": "#6e5400",
+                        "inverse-on-surface": "#f1f1f1",
+                        "tertiary": "#004a41",
+                        "error-container": "#ffdad6",
+                        "on-secondary-fixed": "#251a00",
+                        "tertiary-fixed": "#97f3e2",
+                        "surface-container-high": "#e8e8e8",
+                        "surface-variant": "#e2e2e2",
+                        "on-background": "#1a1c1c",
+                        "inverse-surface": "#2f3131",
+                        "primary-container": "#1a5f7a",
+                        "on-secondary": "#ffffff",
+                        "on-tertiary-fixed-variant": "#005047",
+                        "primary-fixed-dim": "#92cfee",
+                        "background": "#f9f9f9",
+                        "on-tertiary-container": "#83e0ce",
+                        "error": "#ba1a1a",
+                        "on-surface-variant": "#40484d",
+                        "primary-fixed": "#c0e8ff",
+                        "surface-tint": "#236580",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container": "#eeeeee",
+                        "on-tertiary-fixed": "#00201b",
+                        "outline-variant": "#c0c8cd",
+                        "on-error-container": "#93000a",
+                        "tertiary-container": "#006458",
+                        "tertiary-fixed-dim": "#7ad7c6",
+                        "on-surface": "#1a1c1c",
+                        "secondary-container": "#fdc82e",
+                        "secondary": "#765a00",
+                        "surface-dim": "#dadada",
+                        "on-secondary-fixed-variant": "#594400",
+                        "secondary-fixed-dim": "#f3bf24",
+                        "inverse-primary": "#92cfee",
+                        "surface-bright": "#f9f9f9",
+                        "surface-container-highest": "#e2e2e2",
+                        "surface": "#f9f9f9",
+                        "on-primary-container": "#9bd7f7"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "unit": "8px",
+                        "max-width": "1280px",
+                        "margin-mobile": "16px",
+                        "margin-desktop": "64px",
+                        "gutter": "24px"
+                    },
+                    fontFamily: {
+                        "label-sm": ["JetBrains Mono"],
+                        "headline-md": ["Domine"],
+                        "display-lg-mobile": ["Domine"],
+                        "body-lg": ["Inter"],
+                        "display-lg": ["Domine"],
+                        "body-md": ["Inter"]
+                    },
+                    fontSize: {
+                        "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+                        "display-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    },
+                    boxShadow: {
+                        'paper': '0 4px 20px rgba(0,0,0,0.05)',
+                        'button': '0 2px 0 0 rgba(0,0,0,0.2)',
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #f9f9f9;
+            background-image: 
+                linear-gradient(#e2e2e2 1px, transparent 1px),
+                linear-gradient(90deg, #e2e2e2 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        
+        .notebook-card {
+            background-color: #ffffff;
+            border-left: 4px solid #fdc82e; /* Scholarly Gold */
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            position: relative;
+        }
+
+        .notebook-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 12px;
+            width: 1px;
+            background-color: #ffdad6; /* subtle red line */
+            z-index: 0;
+        }
+
+        .input-underline {
+            border: none;
+            border-bottom: 1px solid #70787d;
+            border-radius: 0;
+            background: transparent;
+            padding-left: 0;
+            padding-right: 0;
+        }
+
+        .input-underline:focus {
+            outline: none;
+            box-shadow: none;
+            border-bottom: 2px solid #fdc82e;
+        }
+
+        .btn-press {
+            transition: all 0.1s ease;
+        }
+
+        .btn-press:active {
+            transform: translateY(2px);
+            box-shadow: none !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-body-md text-on-surface">
+<!-- Intent: Transactional/Linear (Register). Suppressing Main Navigation TopAppBar and BottomNavBar. -->
+<main class="flex-grow flex items-center justify-center p-margin-mobile md:p-margin-desktop relative z-10">
+<div class="w-full max-w-md">
+<!-- Branding Header -->
+<div class="text-center mb-8 flex flex-col items-center">
+<img class="w-24 h-24 rounded-2xl mb-4 shadow-md object-cover" data-alt="A stylized digital illustration of a graduation cap resting on a shield, next to a steaming yellow coffee mug, set against a dark blue background. The style is bold, playful, and resembles a mobile game app icon." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB05OcTKZpIjSKWBXUSa0C4FEqmmvKN1_krMW0G3qo1diNJak-o6YgbRsinYm9P2TedvDhTvbHqlQA-EAPIo8Ot-fLiiTbpnzXhwXihpsG1z1zzB2jdtVJJe_a0Ye1dl16HcaP70b9GMYTmXLKQVkXbRlkZEkAYgDMFS25DBCMATaD7vKyBt19XRL-px5bEg22u0rcVANFJ5mVE4F9ZO20ylR_RfrQsWeBDBM4JykrApX6_bzv7xoid6AuRHuZt2e6U61bPhJEXGEU"/>
+<h1 class="font-display-lg-mobile md:font-display-lg text-primary tracking-tight">Daftar</h1>
+<p class="font-body-md text-on-surface-variant mt-2">Mulai perjalanan bertahan hidupmu di kampus.</p>
+</div>
+<!-- Registration Card -->
+<div class="notebook-card rounded-lg p-6 md:p-8 z-10 relative">
+<form class="space-y-6 relative z-10">
+<!-- Username Field -->
+<div>
+<label class="block font-label-sm text-on-surface-variant mb-1" for="username">Username</label>
+<input class="input-underline w-full font-body-md text-on-surface focus:ring-0 placeholder-outline-variant" id="username" maxlength="20" minlength="3" name="username" placeholder="Nama panggilanmu..." required="" type="text"/>
+<p class="font-label-sm text-outline mt-1 text-[10px]">3-20 karakter, harus unik.</p>
+</div>
+<!-- Email Field -->
+<div>
+<label class="block font-label-sm text-on-surface-variant mb-1" for="email">Email Kampus / Pribadi</label>
+<input class="input-underline w-full font-body-md text-on-surface focus:ring-0 placeholder-outline-variant" id="email" name="email" placeholder="contoh@mahasiswa.edu" required="" type="email"/>
+</div>
+<!-- Password Field -->
+<div>
+<label class="block font-label-sm text-on-surface-variant mb-1" for="password">Password</label>
+<input class="input-underline w-full font-body-md text-on-surface focus:ring-0 placeholder-outline-variant" id="password" minlength="8" name="password" placeholder="Minimal 8 karakter" required="" type="password"/>
+</div>
+<!-- Confirm Password Field -->
+<div>
+<label class="block font-label-sm text-on-surface-variant mb-1" for="confirm_password">Konfirmasi Password</label>
+<input class="input-underline w-full font-body-md text-on-surface focus:ring-0 placeholder-outline-variant" id="confirm_password" name="confirm_password" placeholder="Ketik ulang password" required="" type="password"/>
+</div>
+<!-- Submit Button -->
+<div class="pt-4">
+<button class="w-full bg-primary text-on-primary font-body-lg font-bold py-3 rounded-DEFAULT shadow-button btn-press flex justify-center items-center gap-2" type="submit">
+<span>DAFTAR</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">how_to_reg</span>
+</button>
+</div>
+</form>
+<!-- Login Link -->
+<div class="mt-6 text-center">
+<p class="font-body-md text-on-surface-variant">
+                        Sudah punya akun? 
+                        <a class="text-primary font-bold hover:text-primary-container transition-colors border-b border-transparent hover:border-primary-container" href="#">Masuk</a>
+</p>
+</div>
+</div>
+<!-- Aesthetic Background Element -->
+<div class="fixed top-0 left-0 w-full h-full pointer-events-none -z-10 overflow-hidden opacity-30">
+<div class="absolute -top-24 -right-24 w-96 h-96 bg-secondary-container rounded-full blur-3xl opacity-20"></div>
+<div class="absolute bottom-0 -left-12 w-64 h-64 bg-primary rounded-full blur-3xl opacity-10"></div>
+</div>
+</div>
+</main>
+</body></html>

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+
+<html lang="id">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Login - Campus Survival Simulator</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Domine:wght@400;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "outline": "#70787d",
+                        "on-primary-fixed-variant": "#004d66",
+                        "on-error": "#ffffff",
+                        "secondary-fixed": "#ffdf96",
+                        "on-primary-fixed": "#001e2b",
+                        "surface-container-low": "#f3f3f3",
+                        "primary": "#00475e",
+                        "on-primary": "#ffffff",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary-container": "#6e5400",
+                        "inverse-on-surface": "#f1f1f1",
+                        "tertiary": "#004a41",
+                        "error-container": "#ffdad6",
+                        "on-secondary-fixed": "#251a00",
+                        "tertiary-fixed": "#97f3e2",
+                        "surface-container-high": "#e8e8e8",
+                        "surface-variant": "#e2e2e2",
+                        "on-background": "#1a1c1c",
+                        "inverse-surface": "#2f3131",
+                        "primary-container": "#1a5f7a",
+                        "on-secondary": "#ffffff",
+                        "on-tertiary-fixed-variant": "#005047",
+                        "primary-fixed-dim": "#92cfee",
+                        "background": "#f9f9f9",
+                        "on-tertiary-container": "#83e0ce",
+                        "error": "#ba1a1a",
+                        "on-surface-variant": "#40484d",
+                        "primary-fixed": "#c0e8ff",
+                        "surface-tint": "#236580",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container": "#eeeeee",
+                        "on-tertiary-fixed": "#00201b",
+                        "outline-variant": "#c0c8cd",
+                        "on-error-container": "#93000a",
+                        "tertiary-container": "#006458",
+                        "tertiary-fixed-dim": "#7ad7c6",
+                        "on-surface": "#1a1c1c",
+                        "secondary-container": "#fdc82e",
+                        "secondary": "#765a00",
+                        "surface-dim": "#dadada",
+                        "on-secondary-fixed-variant": "#594400",
+                        "secondary-fixed-dim": "#f3bf24",
+                        "inverse-primary": "#92cfee",
+                        "surface-bright": "#f9f9f9",
+                        "surface-container-highest": "#e2e2e2",
+                        "surface": "#f9f9f9",
+                        "on-primary-container": "#9bd7f7"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "8px",
+                        "max-width": "1280px",
+                        "margin-mobile": "16px",
+                        "margin-desktop": "64px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "label-sm": [
+                            "JetBrains Mono"
+                        ],
+                        "headline-md": [
+                            "Domine"
+                        ],
+                        "display-lg-mobile": [
+                            "Domine"
+                        ],
+                        "body-lg": [
+                            "Inter"
+                        ],
+                        "display-lg": [
+                            "Domine"
+                        ],
+                        "body-md": [
+                            "Inter"
+                        ]
+                    },
+                    "fontSize": {
+                        "label-sm": [
+                            "12px",
+                            {
+                                "lineHeight": "16px",
+                                "letterSpacing": "0.05em",
+                                "fontWeight": "500"
+                            }
+                        ],
+                        "headline-md": [
+                            "24px",
+                            {
+                                "lineHeight": "32px",
+                                "fontWeight": "700"
+                            }
+                        ],
+                        "display-lg-mobile": [
+                            "32px",
+                            {
+                                "lineHeight": "40px",
+                                "fontWeight": "700"
+                            }
+                        ],
+                        "body-lg": [
+                            "18px",
+                            {
+                                "lineHeight": "28px",
+                                "fontWeight": "400"
+                            }
+                        ],
+                        "display-lg": [
+                            "48px",
+                            {
+                                "lineHeight": "56px",
+                                "letterSpacing": "-0.02em",
+                                "fontWeight": "700"
+                            }
+                        ],
+                        "body-md": [
+                            "16px",
+                            {
+                                "lineHeight": "24px",
+                                "fontWeight": "400"
+                            }
+                        ]
+                    },
+                    "boxShadow": {
+                        'paper': '0px 4px 20px rgba(0,0,0,0.05)',
+                        'btn-press': '0 2px 0 0 rgba(0,0,0,0.1)',
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        .paper-texture {
+            background-color: #f9f9f9;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
+        }
+
+        .notebook-line {
+            background-image: linear-gradient(transparent 95%, #e2e2e2 5%);
+            background-size: 100% 2.5rem;
+        }
+
+        .btn-interactive:active {
+            transform: translateY(2px);
+            box-shadow: none !important;
+        }
+    </style>
+</head>
+
+<body class="bg-surface paper-texture min-h-screen text-on-surface antialiased font-body-md overflow-x-hidden">
+    <!-- Suppress TopAppBar as this is a linear/transactional login page -->
+    <main class="min-h-screen flex flex-col md:flex-row w-full">
+        <!-- Left Side: Hero Illustration (Hidden on mobile) -->
+        <div class="hidden md:flex md:w-1/2 relative bg-surface-variant overflow-hidden">
+            <!-- Embedded Hero Image -->
+            <img alt="A stylized, cartoon-like illustration of a tired university student carrying a massive stack of textbooks and a glowing laptop at sunset. The campus building is a classic brick university hall with a clock tower. The mood is exhausting but determined, with warm sunset colors, a clear sky, and a somewhat comical survivalist aesthetic."
+                class="absolute inset-0 w-full h-full object-cover"
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuA7ZDvHzzQl9oyFO-SGTYQQTzFEzkSPRGgN_uRZCgs1NHRu_8oK07mSCNKS_njjE4ZY8S_dWmF_17NCO40_voAd-AEGQWkMr7I6IWSUJpPv0YOA0abptfiFW85smrkXkQhILHnDdUeyBpc62L3leIt-sE1JTyBcHepohVlGOFhtoha7yacE3_SHiNfTARvDRJVeaFmM0CVgaQVvtPzFAUDH7EJ9jje6rmndsFEn310uuNf7a8B5pZFFy4ZFtk8lChBzkoMwlVMIWv8" />
+            <!-- Overlay for contrast if needed -->
+            <div
+                class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent flex flex-col justify-end p-margin-desktop text-on-primary">
+                <h2 class="font-display-lg text-display-lg mb-4 text-shadow-md">Survive your semester.</h2>
+                <p class="font-body-lg text-body-lg max-w-md opacity-90">Setiap tugas, ujian, dan secangkir kopi adalah
+                    langkah menuju kelulusan. Mulai perjalanan akademismu sekarang.</p>
+            </div>
+        </div>
+        <!-- Right Side: Login Form -->
+        <div class="flex-1 flex flex-col justify-center items-center p-margin-mobile md:p-margin-desktop relative">
+            <!-- Mobile Background (Only visible on small screens to replace hero) -->
+            <div class="md:hidden absolute inset-0 -z-10 opacity-10">
+                <img alt="A stylized, cartoon-like illustration of a tired university student carrying a massive stack of textbooks and a glowing laptop at sunset. The campus building is a classic brick university hall with a clock tower. The mood is exhausting but determined, with warm sunset colors, a clear sky, and a somewhat comical survivalist aesthetic."
+                    class="w-full h-full object-cover"
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuA7ZDvHzzQl9oyFO-SGTYQQTzFEzkSPRGgN_uRZCgs1NHRu_8oK07mSCNKS_njjE4ZY8S_dWmF_17NCO40_voAd-AEGQWkMr7I6IWSUJpPv0YOA0abptfiFW85smrkXkQhILHnDdUeyBpc62L3leIt-sE1JTyBcHepohVlGOFhtoha7yacE3_SHiNfTARvDRJVeaFmM0CVgaQVvtPzFAUDH7EJ9jje6rmndsFEn310uuNf7a8B5pZFFy4ZFtk8lChBzkoMwlVMIWv8" />
+            </div>
+            <!-- Notebook Pane Container -->
+            <div
+                class="w-full max-w-md bg-surface-container-lowest rounded-xl shadow-paper border-l-4 border-l-secondary-container p-6 md:p-8 relative">
+                <!-- Header / Logo -->
+                <div class="flex flex-col items-center mb-8 text-center">
+                    <img alt="Logo for Campus Survival Simulator. A crest featuring a graduation cap, a survival utility belt, and a steaming mug of coffee. The style is collegiate, using bold university blue and scholarly gold. The text 'CAMPUS SURVIVAL SIMULATOR' is prominently displayed in a bold slab-serif font."
+                        class="w-24 h-24 mb-4 drop-shadow-md"
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuB05OcTKZpIjSKWBXUSa0C4FEqmmvKN1_krMW0G3qo1diNJak-o6YgbRsinYm9P2TedvDhTvbHqlQA-EAPIo8Ot-fLiiTbpnzXhwXihpsG1z1zzB2jdtVJJe_a0Ye1dl16HcaP70b9GMYTmXLKQVkXbRlkZEkAYgDMFS25DBCMATaD7vKyBt19XRL-px5bEg22u0rcVANFJ5mVE4F9ZO20ylR_RfrQsWeBDBM4JykrApX6_bzv7xoid6AuRHuZt2e6U61bPhJEXGEU" />
+                    <h1
+                        class="font-headline-md text-headline-md md:font-display-lg-mobile md:text-display-lg-mobile text-primary tracking-tight mb-1">
+                        CAMPUS SURVIVAL</h1>
+                    <p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">Simulator
+                    </p>
+                </div>
+                <!-- Login Form -->
+                <form action="#" class="space-y-6" method="POST">
+                    <!-- Username/Email Field -->
+                    <div class="relative">
+                        <label class="sr-only" for="username">Username atau Email</label>
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <span class="material-symbols-outlined text-outline-variant"
+                                style="font-variation-settings: 'FILL' 0;">person</span>
+                        </div>
+                        <input
+                            class="w-full pl-10 pr-4 py-3 bg-transparent border-0 border-b-2 border-outline-variant focus:ring-0 focus:border-secondary-container transition-colors placeholder-outline font-body-md text-on-surface"
+                            id="username" name="username" placeholder="Masukkan username atau email" required=""
+                            type="text" />
+                    </div>
+                    <!-- Password Field -->
+                    <div class="relative">
+                        <label class="sr-only" for="password">Password</label>
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <span class="material-symbols-outlined text-outline-variant"
+                                style="font-variation-settings: 'FILL' 0;">lock</span>
+                        </div>
+                        <input
+                            class="w-full pl-10 pr-10 py-3 bg-transparent border-0 border-b-2 border-outline-variant focus:ring-0 focus:border-secondary-container transition-colors placeholder-outline font-body-md text-on-surface"
+                            id="password" name="password" placeholder="Password" required="" type="password" />
+                        <div class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                            <button aria-label="Toggle password visibility"
+                                class="text-outline-variant hover:text-primary transition-colors focus:outline-none"
+                                onclick="togglePassword()" type="button">
+                                <span class="material-symbols-outlined" id="eye-icon"
+                                    style="font-variation-settings: 'FILL' 0;">visibility</span>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Actions -->
+                    <div class="flex items-center justify-between mt-2">
+                        <div class="flex items-center">
+                            <input
+                                class="h-4 w-4 text-primary focus:ring-primary-container border-outline rounded bg-surface"
+                                id="remember-me" name="remember-me" type="checkbox" />
+                            <label class="ml-2 block font-label-sm text-label-sm text-on-surface-variant"
+                                for="remember-me">
+                                Ingat saya
+                            </label>
+                        </div>
+                        <div class="text-sm">
+                            <a class="font-label-sm text-label-sm text-primary hover:text-primary-container font-medium hover:underline"
+                                href="#">
+                                Lupa Password?
+                            </a>
+                        </div>
+                    </div>
+                    <!-- Submit Button -->
+                    <button
+                        class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-btn-press text-on-primary bg-primary hover:bg-primary-container focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary font-headline-md text-[18px] uppercase tracking-wider btn-interactive transition-all"
+                        type="submit">
+                        MASUK
+                    </button>
+                </form>
+                <!-- Footer Links -->
+                <div class="mt-8 flex flex-col items-center space-y-4">
+                    <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors group"
+                        href="#">
+                        Belum punya akun? <span class="font-semibold group-hover:underline text-primary">Daftar</span>
+                    </a>
+                    <div class="w-full border-t border-outline-variant opacity-50 relative my-2">
+                        <span
+                            class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-surface-container-lowest px-2 font-label-sm text-label-sm text-outline">ATAU</span>
+                    </div>
+                    <a class="font-body-md text-body-md text-outline hover:text-on-surface transition-colors flex items-center gap-2"
+                        href="#">
+                        <span class="material-symbols-outlined text-[20px]"
+                            style="font-variation-settings: 'FILL' 0;">directions_run</span>
+                        Lanjut sebagai Guest
+                    </a>
+                </div>
+            </div>
+            <!-- Simple Footer for transactional page -->
+            <div class="absolute bottom-4 w-full text-center px-4">
+                <p class="font-label-sm text-label-sm text-outline-variant">v1.0.4 - Campus Studios</p>
+            </div>
+        </div>
+    </main>
+    <script>
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const eyeIcon = document.getElementById('eye-icon');
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.textContent = 'visibility_off';
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.textContent = 'visibility';
+            }
+        }
+    </script>
+</body>
+
+</html>

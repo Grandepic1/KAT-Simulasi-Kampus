@@ -5,58 +5,38 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Campus Survival Simulator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Domine:wght@400;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
     <style>
         {!! file_get_contents(resource_path('css/app.css')) !!}
     </style>
 </head>
-<body>
-    <main class="game-shell" id="campus-game">
-        <section class="hero-band">
-            <nav class="topbar">
-                <a class="brand-mark" href="{{ route('game.index') }}" aria-label="Campus Survival Simulator">
-                    <span class="brand-icon">CSS</span>
-                    <span>
-                        <strong>Campus Survival</strong>
-                        <small>Simulator</small>
-                    </span>
-                </a>
-
-                @if ($user)
-                    <form action="{{ route('game.logout') }}" method="POST">
-                        @csrf
-                        <button class="ghost-button" type="submit">Keluar</button>
-                    </form>
-                @else
-                    <a class="ghost-button" href="#login-panel">Masuk</a>
-                @endif
-            </nav>
-
-            <div class="hero-grid">
-                <div class="hero-copy">
-                    <p class="eyebrow">Semester survival board</p>
-                    <h1>Campus Survival Simulator</h1>
-                    <p>Kelola IPK, energi, stress, uang, relasi, event dadakan, dan deadline tugas selama 16 minggu.</p>
-                </div>
-
-                <div class="hero-card notebook-card gold-spine">
-                    <span class="paper-label">Minggu 1 / 16</span>
-                    <h2>Target Semester</h2>
-                    <p>Lulus dengan IPK tinggi tanpa burnout, krisis uang, atau deadline yang meledak di akhir minggu.</p>
-                    <div class="mini-stats">
-                        <span>IPK 3.00</span>
-                        <span>Energi 100</span>
-                        <span>Stress 20</span>
-                    </div>
-                </div>
+<body class="stitch-body">
+@if (! $user)
+    <main class="auth-screen">
+        <section class="auth-hero">
+            <div class="auth-hero-art">
+                <div class="student-stack">🎓</div>
+            </div>
+            <div class="auth-hero-copy">
+                <h1>Survive your semester.</h1>
+                <p>Setiap tugas, ujian, dan secangkir kopi adalah langkah menuju kelulusan. Mulai perjalanan akademismu sekarang.</p>
             </div>
         </section>
 
-        @if (! $user)
-            <section class="auth-layout" id="login-panel">
-                <form class="notebook-card auth-card" action="{{ route('game.login') }}" method="POST">
+        <section class="auth-panel" id="login-panel">
+            <div class="auth-logo">
+                <span class="material-symbols-outlined">school</span>
+                <div>
+                    <h1>Campus Survival</h1>
+                    <p>Semester Simulator</p>
+                </div>
+            </div>
+
+            <div class="auth-forms">
+                <form class="paper-card login-card" action="{{ route('game.login') }}" method="POST">
                     @csrf
-                    <p class="paper-label">Login</p>
-                    <h2>Lanjutkan Save</h2>
+                    <p class="mono-label">LOGIN SAVE</p>
+                    <h2>Selamat datang kembali</h2>
                     <label>
                         Username
                         <input name="username" value="{{ old('username') }}" required>
@@ -68,13 +48,13 @@
                     @if ($errors->any())
                         <p class="form-error">{{ $errors->first() }}</p>
                     @endif
-                    <button class="primary-button" type="submit">Masuk Game</button>
+                    <button class="primary-action" type="submit">LOGIN</button>
                 </form>
 
-                <form class="notebook-card auth-card blue-spine" action="{{ route('game.register') }}" method="POST">
+                <form class="paper-card register-card" action="{{ route('game.register') }}" method="POST">
                     @csrf
-                    <p class="paper-label">Register</p>
-                    <h2>Buat Mahasiswa</h2>
+                    <p class="mono-label">NEW STUDENT</p>
+                    <h2>Buat mahasiswa baru</h2>
                     <label>
                         Nama
                         <input name="name" value="{{ old('name') }}" required>
@@ -87,115 +67,159 @@
                         Password
                         <input name="password" type="password" minlength="6" required>
                     </label>
-                    <button class="primary-button gold-button" type="submit">Daftar</button>
+                    <button class="secondary-action" type="submit">REGISTER</button>
                 </form>
-            </section>
-        @else
-            <section class="game-board">
-                <aside class="sidebar notebook-card blue-spine">
-                    <p class="paper-label">Player</p>
-                    <h2>{{ $user->name }}</h2>
-                    <p class="muted-text">Atur action point setiap minggu. Event akan muncul saat kamu mengakhiri minggu.</p>
-
-                    <div class="start-panel">
-                        <label>
-                            Jurusan
-                            <select id="major-select">
-                                @foreach (array_keys($majors) as $major)
-                                    <option value="{{ $major }}">{{ $major }}</option>
-                                @endforeach
-                            </select>
-                        </label>
-                        <button class="primary-button" id="start-game" type="button">Semester Baru</button>
-                    </div>
-
-                    <div class="leaderboard-block">
-                        <div class="section-heading">
-                            <p class="paper-label">Ranking</p>
-                            <h3>Leaderboard</h3>
-                        </div>
-                        <ol class="leaderboard-list" id="leaderboard-list"></ol>
-                    </div>
-
-                    <div class="leaderboard-block">
-                        <div class="section-heading">
-                            <p class="paper-label">Bonus</p>
-                            <h3>Achievement</h3>
-                        </div>
-                        <div class="leaderboard-list" id="achievement-list"></div>
-                    </div>
-                </aside>
-
-                <section class="main-panel">
-                    <div class="dashboard notebook-card">
-                        <div class="dashboard-header">
-                            <div>
-                                <p class="paper-label">Dashboard</p>
-                                <h2 id="week-title">Belum ada save</h2>
-                            </div>
-                            <span class="ap-chip" id="ap-chip">AP 0 / 10</span>
-                        </div>
-
-                        <div class="stats-grid" id="stats-grid"></div>
-                    </div>
-
-                    <div class="action-grid" id="action-grid"></div>
-
-                    <div class="lower-grid">
-                        <section class="notebook-card gold-spine">
-                            <div class="section-heading">
-                                <p class="paper-label">Deadline</p>
-                                <h3>Planner Tugas</h3>
-                            </div>
-                            <div class="assignment-list" id="assignment-list"></div>
-                        </section>
-
-                        <section class="notebook-card blue-spine">
-                            <div class="section-heading">
-                                <p class="paper-label">Logbook</p>
-                                <h3>Catatan Semester</h3>
-                            </div>
-                            <div class="history-list" id="history-list"></div>
-                        </section>
-                    </div>
-
-                    <div class="week-actions">
-                        <p id="toast-message" role="status"></p>
-                        <button class="primary-button gold-button" id="end-week" type="button">Akhiri Minggu</button>
-                    </div>
-                </section>
-            </section>
-        @endif
-    </main>
-
-    <div class="modal-backdrop" id="event-modal" hidden>
-        <section class="event-card notebook-card gold-spine" role="dialog" aria-modal="true" aria-labelledby="event-title">
-            <p class="paper-label">Event Mingguan</p>
-            <h2 id="event-title"></h2>
-            <p id="event-description"></p>
-            <div class="event-options">
-                <button class="option-button" data-choice="a" type="button"></button>
-                <button class="option-button" data-choice="b" type="button"></button>
             </div>
         </section>
-    </div>
+    </main>
+@else
+    <header class="game-topbar">
+        <div class="topbar-title">Campus Survival</div>
+        <div class="topbar-actions">
+            <span class="material-symbols-outlined">notifications</span>
+            <span class="material-symbols-outlined">settings</span>
+            <form action="{{ route('game.logout') }}" method="POST">
+                @csrf
+                <button class="avatar-button" type="submit" title="Keluar">{{ strtoupper(substr($user->name, 0, 1)) }}</button>
+            </form>
+        </div>
+    </header>
 
-    <script>
-        window.CAMPUS_GAME = {!! Illuminate\Support\Js::from([
-            'authenticated' => (bool) $user,
-            'save' => $save,
-            'leaderboard' => $leaderboard,
-            'routes' => [
-                'state' => route('game.state'),
-                'start' => route('game.start'),
-                'action' => url('/game/action/__ACTIVITY__'),
-                'endWeek' => route('game.end-week'),
-                'resolveEvent' => route('game.resolve-event'),
-            ],
-        ]) !!};
-    </script>
-    <script>
-        {!! file_get_contents(resource_path('js/app.js')) !!}
-    </script>
+    <nav class="side-nav">
+        <div class="advisor-card">
+            <img class="advisor-avatar" src="{{ asset('stitch-campus/game-logo.png') }}" alt="Campus Survival logo">
+            <strong id="side-semester">Semester 1</strong>
+            <span id="side-week">Week 1 of 16</span>
+        </div>
+
+        <div class="side-links">
+            <a class="active" href="{{ route('game.gameplay') }}"><span class="material-symbols-outlined">dashboard</span>Dashboard</a>
+            <a href="#"><span class="material-symbols-outlined">menu_book</span>Study</a>
+            <a href="{{ route('game.statistics') }}"><span class="material-symbols-outlined">analytics</span>Stats</a>
+            <a href="{{ route('game.leaderboard') }}"><span class="material-symbols-outlined">emoji_events</span>Leaderboard</a>
+            <a href="{{ route('game.menu') }}"><span class="material-symbols-outlined">home</span>Menu</a>
+        </div>
+
+        <div class="side-start">
+            <label>
+                Jurusan
+                <select id="major-select">
+                    @foreach (array_keys($majors) as $major)
+                        <option value="{{ $major }}">{{ $major }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <button class="study-now" id="start-game" type="button">Semester Baru</button>
+        </div>
+    </nav>
+
+    <main class="game-canvas" id="campus-game">
+        <section class="progress-card">
+            <div class="progress-copy">
+                <div>
+                    <h1 id="week-title">Minggu 1 / 16</h1>
+                    <p id="week-subtitle">Ujian Tengah Semester Semakin Dekat</p>
+                </div>
+                <span id="progress-percent">Progress: 0%</span>
+            </div>
+            <div class="semester-meter">
+                <div id="semester-meter-fill"></div>
+            </div>
+        </section>
+
+        <section class="status-row" id="stats-grid"></section>
+
+        <section class="content-split">
+            <div class="assignments-column">
+                <h2 class="section-title blue-title">TUGAS AKTIF</h2>
+                <div class="task-list" id="assignment-list"></div>
+            </div>
+
+            <aside class="events-column">
+                <h2 class="section-title gold-title">EVENT TERBARU</h2>
+                <div class="event-feed" id="event-feed">
+                    <article class="event-feed-card">
+                        <span class="material-symbols-outlined danger">campaign</span>
+                        <div>
+                            <strong>Belum ada event</strong>
+                            <p>Akhiri minggu untuk memunculkan event acak.</p>
+                        </div>
+                    </article>
+                </div>
+            </aside>
+        </section>
+
+        <section class="activity-section">
+            <h2>PILIH AKTIVITAS</h2>
+            <div class="activity-grid" id="action-grid"></div>
+        </section>
+
+        <section class="activity-log paper-card">
+            <h3><span class="material-symbols-outlined">history</span>Activity Log</h3>
+            <div id="history-list"></div>
+        </section>
+
+        <section class="ranking-strip">
+            <div class="paper-card">
+                <h3>Papan Peringkat</h3>
+                <ol id="leaderboard-list"></ol>
+            </div>
+            <div class="paper-card">
+                <h3>Achievement</h3>
+                <div id="achievement-list"></div>
+            </div>
+        </section>
+
+        <div class="week-footer">
+            <p id="toast-message" role="status"></p>
+            <span class="ap-chip" id="ap-chip">AP 0 / 10</span>
+            <button class="secondary-action" id="end-week" type="button">Akhiri Minggu</button>
+        </div>
+    </main>
+
+    <nav class="mobile-bottom-nav">
+        <a class="active" href="{{ route('game.gameplay') }}"><span class="material-symbols-outlined">home</span>Home</a>
+        <a href="{{ route('game.statistics') }}"><span class="material-symbols-outlined">analytics</span>Stats</a>
+        <a href="{{ route('game.leaderboard') }}"><span class="material-symbols-outlined">emoji_events</span>Ranks</a>
+        <a href="{{ route('game.menu') }}"><span class="material-symbols-outlined">account_circle</span>Menu</a>
+    </nav>
+@endif
+
+<div class="modal-backdrop" id="event-modal" hidden>
+    <section class="event-modal-card" role="dialog" aria-modal="true" aria-labelledby="event-title">
+        <header>
+            <span class="material-symbols-outlined">warning</span>
+            <div>
+                <h2 id="event-title">Quiz Dadakan</h2>
+                <p>ACADEMIC EVENT DETECTED</p>
+            </div>
+        </header>
+        <div class="event-modal-body">
+            <p id="event-description"></p>
+            <div class="event-options">
+                <button class="event-choice" data-choice="a" type="button"></button>
+                <button class="event-choice" data-choice="b" type="button"></button>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    window.CAMPUS_GAME = {!! Illuminate\Support\Js::from([
+        'authenticated' => (bool) $user,
+        'save' => $save,
+        'leaderboard' => $leaderboard,
+        'routes' => [
+            'state' => route('game.state'),
+            'start' => route('game.start'),
+            'action' => url('/game/action/__ACTIVITY__'),
+            'endWeek' => route('game.end-week'),
+            'resolveEvent' => route('game.resolve-event'),
+        ],
+    ]) !!};
+</script>
+<script>
+    {!! file_get_contents(resource_path('js/app.js')) !!}
+</script>
 </body>
 </html>

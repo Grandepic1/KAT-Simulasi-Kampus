@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+
+<html class="light" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Event: Quiz Dadakan - Campus Survival</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Domine:wght@400;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-fixed": "#c0e8ff",
+                        "surface-bright": "#f9f9f9",
+                        "tertiary-container": "#006458",
+                        "on-surface": "#1a1c1c",
+                        "on-secondary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "inverse-surface": "#2f3131",
+                        "on-error-container": "#93000a",
+                        "error-container": "#ffdad6",
+                        "error": "#ba1a1a",
+                        "tertiary-fixed": "#97f3e2",
+                        "on-tertiary-fixed": "#00201b",
+                        "on-secondary-container": "#6e5400",
+                        "primary-container": "#1a5f7a",
+                        "inverse-primary": "#92cfee",
+                        "on-tertiary-fixed-variant": "#005047",
+                        "on-tertiary-container": "#83e0ce",
+                        "secondary-container": "#fdc82e",
+                        "primary-fixed-dim": "#92cfee",
+                        "on-secondary-fixed-variant": "#594400",
+                        "surface-container-highest": "#e2e2e2",
+                        "background": "#f9f9f9",
+                        "on-primary-container": "#9bd7f7",
+                        "tertiary-fixed-dim": "#7ad7c6",
+                        "secondary": "#765a00",
+                        "surface-variant": "#e2e2e2",
+                        "primary": "#00475e",
+                        "on-tertiary": "#ffffff",
+                        "on-primary-fixed-variant": "#004d66",
+                        "on-background": "#1a1c1c",
+                        "surface-tint": "#236580",
+                        "on-secondary-fixed": "#251a00",
+                        "outline-variant": "#c0c8cd",
+                        "tertiary": "#004a41",
+                        "secondary-fixed-dim": "#f3bf24",
+                        "on-primary-fixed": "#001e2b",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container-low": "#f3f3f3",
+                        "surface-container": "#eeeeee",
+                        "secondary-fixed": "#ffdf96",
+                        "surface-dim": "#dadada",
+                        "outline": "#70787d",
+                        "on-surface-variant": "#40484d",
+                        "on-primary": "#ffffff",
+                        "inverse-on-surface": "#f1f1f1",
+                        "surface": "#f9f9f9",
+                        "surface-container-high": "#e8e8e8"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "max-width": "1280px",
+                        "unit": "8px",
+                        "gutter": "24px",
+                        "margin-desktop": "64px"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Domine"],
+                        "label-sm": ["JetBrains Mono"],
+                        "display-lg-mobile": ["Domine"],
+                        "display-lg": ["Domine"],
+                        "body-md": ["Inter"],
+                        "body-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500" }],
+                        "display-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .tactile-shadow { box-shadow: 0px 4px 20px rgba(0,0,0,0.05); }
+        .tactile-btn { box-shadow: 0px 2px 0px rgba(0,0,0,0.2); transition: all 0.1s ease; }
+        .tactile-btn:active { box-shadow: 0px 0px 0px rgba(0,0,0,0); transform: translateY(2px); }
+        
+        .blueprint-bg {
+            background-color: rgba(26, 95, 122, 0.05); /* very faint primary-container */
+            background-image: 
+                linear-gradient(rgba(0, 71, 94, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 71, 94, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        
+        .notebook-spine {
+            border-left: 4px solid var(--tw-colors-secondary-container, #fdc82e);
+        }
+        
+        .glass-backdrop {
+            backdrop-filter: blur(12px);
+            background-color: rgba(249, 249, 249, 0.6); /* surface with opacity */
+        }
+    </style>
+</head>
+<body class="bg-background min-h-screen font-body-md text-on-surface overflow-hidden relative selection:bg-secondary-container selection:text-on-secondary-container">
+<!-- Blurred Gameplay Background Simulation -->
+<div aria-hidden="true" class="absolute inset-0 z-0 select-none overflow-hidden">
+<img alt="" class="object-cover w-full h-full opacity-80 blur-md scale-105" data-alt="A blurred top-down perspective of a chaotic university student desk with scattered notebooks, a glowing tablet showing a schedule app, a half-empty coffee mug, and colorful sticky notes. The overall color palette features navy blue and gold accents, consistent with an academic survival game UI in light mode. High quality, realistic texture." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAf7_XnrGj5JZpyBO0g7t3K_bHP-a7VWysmMkPaGjPUYFb7AILdanFfw_4wJ4sSECJp_wn9kZpvqilfdiufwqIVOgKV-GXtUZrHoEFpIWLiWiNmQf6lcitlZrK3QWo8KVcGOLXiweooZ7FjGVCYQgUh-pZB7w1_WpD-rlnWUGZTJdiwGcXcr1svfuNHVx8jiMGIcJehi-yBjA17WaNAfna2xeDXUDuzATkQ7U3ITm3B4dSvMrM0v40uCnS6RGXpPoGze1XlwZLrO5Y"/>
+<!-- Overlay to ensure text readability -->
+<div class="absolute inset-0 bg-surface/40 mix-blend-multiply"></div>
+</div>
+<!-- Full-screen Modal Container -->
+<main class="relative z-10 flex items-center justify-center min-h-screen p-margin-mobile md:p-margin-desktop glass-backdrop">
+<!-- Modal Card (The Notebook Pane) -->
+<section aria-labelledby="event-title" class="bg-surface-container-lowest w-full max-w-[800px] rounded-lg tactile-shadow notebook-spine overflow-hidden relative border border-outline-variant">
+<!-- Subtle Blueprint Grid Overlay within the card -->
+<div class="absolute inset-0 blueprint-bg z-0 pointer-events-none"></div>
+<div class="relative z-10 flex flex-col h-full">
+<!-- Event Header -->
+<header class="bg-error text-on-error p-gutter flex items-center gap-4 relative overflow-hidden">
+<!-- Hazard stripes effect for urgency -->
+<div class="absolute inset-0 opacity-10" style="background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, #000 10px, #000 20px);"></div>
+<span class="material-symbols-outlined text-4xl relative z-10" style="font-variation-settings: 'FILL' 1;">warning</span>
+<div class="relative z-10">
+<h1 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg uppercase tracking-tight text-on-error drop-shadow-md" id="event-title">
+                            Quiz Dadakan
+                        </h1>
+<p class="font-label-sm text-label-sm opacity-90 mt-1">ACADEMIC EVENT DETECTED</p>
+</div>
+</header>
+<!-- Event Content -->
+<div class="p-gutter md:p-8 flex-1">
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-8 leading-relaxed max-w-2xl">
+                        Dosen mengumumkan akan ada quiz besok pagi. Apa yang akan kamu lakukan?
+                    </p>
+<!-- Decision Cards Container -->
+<div aria-label="Decision Options" class="grid grid-cols-1 md:grid-cols-2 gap-gutter" role="radiogroup">
+<!-- Option 1: Study All Night -->
+<label class="cursor-pointer group relative">
+<input checked="" class="peer sr-only" name="event_decision" type="radio" value="study"/>
+<div class="h-full bg-surface-container border-2 border-outline-variant rounded p-6 transition-all peer-checked:border-primary peer-checked:bg-primary-fixed/20 hover:border-primary-container peer-checked:shadow-[0_0_0_2px_rgba(0,71,94,0.2)]">
+<div class="flex items-start justify-between mb-4">
+<h3 class="font-headline-md text-headline-md text-on-surface group-hover:text-primary transition-colors">Belajar semalaman</h3>
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">menu_book</span>
+</div>
+<div class="flex flex-col gap-2 font-label-sm text-label-sm">
+<div class="flex items-center gap-2 text-tertiary">
+<span class="material-symbols-outlined text-sm">trending_up</span>
+<span>+10 IPK</span>
+</div>
+<div class="flex items-center gap-2 text-error">
+<span class="material-symbols-outlined text-sm">trending_down</span>
+<span>-15 Energi</span>
+</div>
+</div>
+<!-- Radio custom indicator -->
+<div class="absolute bottom-6 right-6 w-5 h-5 rounded-full border-2 border-outline-variant peer-checked:border-primary flex items-center justify-center">
+<div class="w-2.5 h-2.5 rounded-full bg-primary opacity-0 peer-checked:opacity-100 transition-opacity"></div>
+</div>
+</div>
+</label>
+<!-- Option 2: Relax -->
+<label class="cursor-pointer group relative">
+<input class="peer sr-only" name="event_decision" type="radio" value="relax"/>
+<div class="h-full bg-surface-container border-2 border-outline-variant rounded p-6 transition-all peer-checked:border-primary peer-checked:bg-primary-fixed/20 hover:border-primary-container peer-checked:shadow-[0_0_0_2px_rgba(0,71,94,0.2)]">
+<div class="flex items-start justify-between mb-4">
+<h3 class="font-headline-md text-headline-md text-on-surface group-hover:text-primary transition-colors">Santai saja</h3>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors" style="font-variation-settings: 'FILL' 1;">self_improvement</span>
+</div>
+<div class="flex flex-col gap-2 font-label-sm text-label-sm">
+<div class="flex items-center gap-2 text-error">
+<span class="material-symbols-outlined text-sm">trending_down</span>
+<span>-10 IPK</span>
+</div>
+</div>
+<!-- Radio custom indicator -->
+<div class="absolute bottom-6 right-6 w-5 h-5 rounded-full border-2 border-outline-variant peer-checked:border-primary flex items-center justify-center">
+<div class="w-2.5 h-2.5 rounded-full bg-primary opacity-0 peer-checked:opacity-100 transition-opacity"></div>
+</div>
+</div>
+</label>
+</div>
+</div>
+<!-- Footer Actions -->
+<footer class="bg-surface-container-low p-gutter border-t border-outline-variant flex justify-end">
+<button class="bg-primary text-on-primary px-8 py-3 rounded tactile-btn font-label-sm text-label-sm uppercase tracking-wider flex items-center gap-2 hover:bg-primary-container transition-colors" type="button">
+<span>Pilih</span>
+<span aria-hidden="true" class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</footer>
+</div>
+</section>
+</main>
+<script>
+        // Simple JS for radio button interaction feedback (visual only, pure CSS handles state)
+        document.querySelectorAll('input[type="radio"][name="event_decision"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                // Play subtle tick sound or log analytics here in a real app
+                console.log('Selected option:', e.target.value);
+            });
+        });
+    </script>
+</body></html>

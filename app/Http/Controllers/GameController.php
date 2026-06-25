@@ -16,8 +16,40 @@ class GameController extends Controller
 {
     private const MAX_WEEK = 16;
     private const ACTION_POINTS = 10;
+    private const WEEKLY_LIVING_COST = 150000;
 
     public function index(): View
+    {
+        if (! Auth::check()) {
+            return $this->loginPage();
+        }
+
+        return $this->menu();
+    }
+
+    public function loginPage(): View
+    {
+        return view('auth.login');
+    }
+
+    public function registerPage(): View
+    {
+        return view('auth.register');
+    }
+
+    public function menu(): View
+    {
+        $save = $this->currentSave();
+
+        return view('menu', [
+            'user' => Auth::user(),
+            'save' => $save ? $this->serializeSave($save) : null,
+            'leaderboard' => $this->leaderboard(),
+            'majors' => $this->majors(),
+        ]);
+    }
+
+    public function gameplay(): View
     {
         $save = $this->currentSave();
 
@@ -26,6 +58,43 @@ class GameController extends Controller
             'save' => $save ? $this->serializeSave($save) : null,
             'leaderboard' => $this->leaderboard(),
             'majors' => $this->majors(),
+        ]);
+    }
+
+    public function statistics(): View
+    {
+        $save = $this->currentSave();
+
+        return view('statistics', [
+            'user' => Auth::user(),
+            'save' => $save ? $this->serializeSave($save) : null,
+            'leaderboard' => $this->leaderboard(),
+        ]);
+    }
+
+    public function leaderboardPage(Request $request): View
+    {
+        $save = $this->currentSave();
+        $period = $this->leaderboardPeriod($request->query('period'));
+        $sort = $this->leaderboardSort($request->query('sort'));
+
+        return view('leaderboard', [
+            'user' => Auth::user(),
+            'save' => $save ? $this->serializeSave($save) : null,
+            'leaderboard' => $this->leaderboard($period, $sort),
+            'period' => $period,
+            'sort' => $sort,
+        ]);
+    }
+
+    public function ending(): View
+    {
+        $save = $this->currentSave();
+
+        return view('ending', [
+            'user' => Auth::user(),
+            'save' => $save ? $this->serializeSave($save) : null,
+            'leaderboard' => $this->leaderboard(),
         ]);
     }
 
@@ -46,7 +115,7 @@ class GameController extends Controller
 
         Auth::login($user);
 
-        return redirect()->route('game.index');
+        return redirect()->route('game.menu');
     }
 
     public function login(Request $request): RedirectResponse
@@ -62,7 +131,7 @@ class GameController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->route('game.index');
+        return redirect()->route('game.menu');
     }
 
     public function logout(Request $request): RedirectResponse
@@ -261,6 +330,16 @@ class GameController extends Controller
             $this->pushHistory($save, "Deadline {$title} terlewat. IPK turun.");
         }
 
+        $this->applyEffect($save, ['money' => -self::WEEKLY_LIVING_COST]);
+        $this->pushHistory($save, 'Biaya hidup mingguan dibayar: Rp '.number_format(self::WEEKLY_LIVING_COST, 0, ',', '.').'.');
+        $this->checkInstantEnding($save);
+
+        if ($save->is_finished) {
+            $save->assignments = $assignments;
+
+            return;
+        }
+
         if ($save->week < self::MAX_WEEK && in_array($save->week + 1, [2, 5, 8, 11, 14], true)) {
             $assignments[] = $this->newAssignment($save->major, $save->week + 1);
             $this->pushHistory($save, 'Tugas baru masuk ke planner.');
@@ -289,17 +368,39 @@ class GameController extends Controller
 
     private function checkInstantEnding(GameSave $save): void
     {
-        if ($save->stress >= 100) {
-            $this->finishGame($save, 'burnout');
+        if ($save->is_finished) {
+            return;
         }
 
-        if ($save->money < 0) {
+        if ($save->energy <= 0) {
+            $this->finishGame($save, 'exhausted');
+
+            return;
+        }
+
+        if ($save->money <= 0) {
             $this->finishGame($save, 'broke');
+
+            return;
+        }
+
+        if ($save->stress >= 100) {
+            $this->finishGame($save, 'burnout');
+
+            return;
+        }
+
+        if ($save->relation <= 0) {
+            $this->finishGame($save, 'isolated');
         }
     }
 
     private function finishGame(GameSave $save, ?string $forcedEnding = null): void
     {
+        if ($save->is_finished) {
+            return;
+        }
+
         $ending = $this->endingFor($save, $forcedEnding);
 
         $save->is_finished = true;
@@ -307,6 +408,7 @@ class GameController extends Controller
         $save->ending_text = $ending['text'];
         $save->final_score = $this->score($save);
         $save->action_points = 0;
+        $this->unlockEndingAchievement($save, $ending['key']);
         $this->pushHistory($save, $ending['text']);
     }
 
@@ -316,8 +418,16 @@ class GameController extends Controller
             return ['key' => 'Burnout', 'text' => 'Burnout sebelum ujian akhir. Kamu perlu cuti pemulihan.'];
         }
 
+        if ($forcedEnding === 'exhausted') {
+            return ['key' => 'Kehabisan Energi', 'text' => 'Energi habis total. Kamu tumbang sebelum bisa menyelesaikan minggu ini.'];
+        }
+
         if ($forcedEnding === 'broke') {
-            return ['key' => 'Krisis Uang', 'text' => 'Uang habis sebelum semester selesai. Kamu harus menunda beberapa rencana kuliah.'];
+            return ['key' => 'Krisis Uang', 'text' => 'Uang habis untuk kebutuhan harian. Semester harus dihentikan lebih awal.'];
+        }
+
+        if ($forcedEnding === 'isolated') {
+            return ['key' => 'Terisolasi', 'text' => 'Relasi sosial habis. Tidak ada dukungan saat tekanan kampus memuncak.'];
         }
 
         if ((float) $save->gpa >= 3.75 && $save->stress < 80) {
@@ -417,6 +527,23 @@ class GameController extends Controller
         $this->pushHistory($save, "Achievement terbuka: {$newAchievement}.");
     }
 
+    private function unlockEndingAchievement(GameSave $save, string $endingKey): void
+    {
+        $achievements = $save->achievements ?? [];
+        $existing = collect($achievements)->pluck('title')->all();
+        $title = "Ending Terbuka: {$endingKey}";
+
+        if (in_array($title, $existing, true)) {
+            return;
+        }
+
+        $achievements[] = [
+            'title' => $title,
+            'week' => $save->week,
+        ];
+        $save->achievements = $achievements;
+    }
+
     private function payload(GameSave $save, string $message, int $status = 200): JsonResponse
     {
         return response()->json([
@@ -467,23 +594,56 @@ class GameController extends Controller
         ];
     }
 
-    private function leaderboard(): array
+    private function leaderboard(?string $period = null, ?string $sort = null): array
     {
-        return GameSave::query()
-            ->where('is_finished', true)
-            ->orderByDesc('final_score')
+        $period = $this->leaderboardPeriod($period);
+        $sort = $this->leaderboardSort($sort);
+        $query = GameSave::query()->where('is_finished', true);
+
+        if ($period === 'month') {
+            $query->whereBetween('created_at', [now()->startOfMonth(), now()->endOfMonth()]);
+        }
+
+        if ($period === 'semester') {
+            $month = now()->month;
+            $semesterStartMonth = $month <= 6 ? 1 : 7;
+            $semesterEndMonth = $month <= 6 ? 6 : 12;
+            $query->whereBetween('created_at', [
+                now()->copy()->month($semesterStartMonth)->startOfMonth(),
+                now()->copy()->month($semesterEndMonth)->endOfMonth(),
+            ]);
+        }
+
+        match ($sort) {
+            'gpa' => $query->orderByDesc('gpa')->orderByDesc('final_score'),
+            'money' => $query->orderByDesc('money')->orderByDesc('final_score'),
+            default => $query->orderByDesc('final_score')->orderByDesc('gpa'),
+        };
+
+        return $query
             ->limit(8)
             ->get()
             ->map(fn (GameSave $save) => [
                 'player_name' => $save->player_name,
                 'major' => $save->major,
                 'gpa' => (float) $save->gpa,
+                'money' => $save->money,
                 'stress' => $save->stress,
                 'ending_key' => $save->ending_key,
                 'final_score' => $save->final_score,
             ])
             ->values()
             ->all();
+    }
+
+    private function leaderboardPeriod(mixed $period): string
+    {
+        return in_array($period, ['semester', 'month', 'all'], true) ? $period : 'semester';
+    }
+
+    private function leaderboardSort(mixed $sort): string
+    {
+        return in_array($sort, ['overall', 'gpa', 'money'], true) ? $sort : 'overall';
     }
 
     private function clamp(float $value, float $min, float $max): float

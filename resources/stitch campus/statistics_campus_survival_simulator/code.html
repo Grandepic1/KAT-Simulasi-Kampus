@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Campus Survival Simulator - Statistik</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Domine:wght@400;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style type="text/tailwindcss">
+        @theme {
+            --color-on-tertiary: #ffffff;
+            --color-on-secondary-fixed: #251a00;
+            --color-outline-variant: #c0c8cd;
+            --color-on-surface: #1a1c1c;
+            --color-on-primary-fixed: #001e2b;
+            --color-primary-container: #1a5f7a;
+            --color-on-secondary: #ffffff;
+            --color-on-primary-fixed-variant: #004d66;
+            --color-surface-dim: #dadada;
+            --color-on-tertiary-fixed-variant: #005047;
+            --color-on-tertiary-container: #83e0ce;
+            --color-tertiary: #004a41;
+            --color-on-secondary-container: #6e5400;
+            --color-inverse-on-surface: #f1f1f1;
+            --color-surface-tint: #236580;
+            --color-on-primary-container: #9bd7f7;
+            --color-on-error-container: #93000a;
+            --color-on-tertiary-fixed: #00201b;
+            --color-primary-fixed: #c0e8ff;
+            --color-error: #ba1a1a;
+            --color-surface-container-low: #f3f3f3;
+            --color-on-secondary-fixed-variant: #594400;
+            --color-primary: #00475e;
+            --color-on-primary: #ffffff;
+            --color-surface-container-high: #e8e8e8;
+            --color-secondary: #765a00;
+            --color-background: #f9f9f9;
+            --color-outline: #70787d;
+            --color-tertiary-container: #006458;
+            --color-surface: #f9f9f9;
+            --color-surface-bright: #f9f9f9;
+            --color-error-container: #ffdad6;
+            --color-tertiary-fixed: #97f3e2;
+            --color-surface-container-lowest: #ffffff;
+            --color-surface-container: #eeeeee;
+            --color-surface-variant: #e2e2e2;
+            --color-inverse-primary: #92cfee;
+            --color-secondary-container: #fdc82e;
+            --color-inverse-surface: #2f3131;
+            --color-primary-fixed-dim: #92cfee;
+            --color-on-surface-variant: #40484d;
+            --color-secondary-fixed: #ffdf96;
+            --color-on-background: #1a1c1c;
+            --color-tertiary-fixed-dim: #7ad7c6;
+            --color-surface-container-highest: #e2e2e2;
+            --color-secondary-fixed-dim: #f3bf24;
+            --color-on-error: #ffffff;
+
+            --font-label-sm: 'JetBrains Mono', monospace;
+            --font-display-lg-mobile: 'Domine', serif;
+            --font-display-lg: 'Domine', serif;
+            --font-body-lg: 'Inter', sans-serif;
+            --font-headline-md: 'Domine', serif;
+            --font-body-md: 'Inter', sans-serif;
+
+            --spacing-margin-mobile: 16px;
+            --spacing-unit: 8px;
+            --spacing-max-width: 1280px;
+            --spacing-margin-desktop: 64px;
+            --spacing-gutter: 24px;
+        }
+
+        .font-label-sm { font-family: var(--font-label-sm); font-size: 12px; line-height: 16px; letter-spacing: 0.05em; font-weight: 500; }
+        .font-display-lg-mobile { font-family: var(--font-display-lg-mobile); font-size: 32px; line-height: 40px; font-weight: 700; }
+        .font-display-lg { font-family: var(--font-display-lg); font-size: 48px; line-height: 56px; letter-spacing: -0.02em; font-weight: 700; }
+        .font-body-lg { font-family: var(--font-body-lg); font-size: 18px; line-height: 28px; font-weight: 400; }
+        .font-headline-md { font-family: var(--font-headline-md); font-size: 24px; line-height: 32px; font-weight: 700; }
+        .font-body-md { font-family: var(--font-body-md); font-size: 16px; line-height: 24px; font-weight: 400; }
+
+        .bg-grid-pattern {
+            background-image: linear-gradient(to right, rgba(0, 71, 94, 0.05) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(0, 71, 94, 0.05) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        .notebook-spine {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background-color: var(--color-secondary-container);
+            border-top-left-radius: 0.5rem;
+            border-bottom-left-radius: 0.5rem;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md antialiased overflow-x-hidden min-h-screen bg-grid-pattern">
+<!-- TopAppBar -->
+<header class="bg-surface dark:bg-surface-dim font-headline-md text-headline-md shadow-sm border-b-2 border-outline-variant dark:border-outline fixed top-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop h-16">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary dark:text-primary-fixed lg:hidden cursor-pointer">menu</span>
+<span class="font-headline-md text-headline-md text-primary dark:text-primary-fixed-dim tracking-tight">Campus Survival</span>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex gap-4">
+<span class="material-symbols-outlined text-primary dark:text-primary-fixed-dim cursor-pointer hover:bg-surface-container-high dark:hover:bg-surface-container-highest transition-colors active:translate-y-0.5 transition-all duration-100 p-2 rounded-full" style="font-variation-settings: 'FILL' 1;">coffee</span>
+<span class="material-symbols-outlined text-primary dark:text-primary-fixed-dim cursor-pointer hover:bg-surface-container-high dark:hover:bg-surface-container-highest transition-colors active:translate-y-0.5 transition-all duration-100 p-2 rounded-full" style="font-variation-settings: 'FILL' 1;">alarm</span>
+<span class="material-symbols-outlined text-primary dark:text-primary-fixed-dim cursor-pointer hover:bg-surface-container-high dark:hover:bg-surface-container-highest transition-colors active:translate-y-0.5 transition-all duration-100 p-2 rounded-full" style="font-variation-settings: 'FILL' 1;">school</span>
+</div>
+<img alt="Player Portrait" class="w-10 h-10 rounded-full border-2 border-secondary-container" data-alt="A detailed digital illustration of a student character portrait for a video game UI, designed in a modern, slightly stylized vector art style. The character looks slightly tired but determined, wearing a hoodie. The lighting is soft and warm, suggesting a late-night study session. The background is a simple, neutral tone to make the character pop." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCsB8b5u4MN4z_4V4LHUKyNPYMd_K8axL3wH6S11leDe8Q0w7iqxJ8j1CLis5BLs9HFwbPp5MK5gHanysZalvbYBEd4IPJEZA_3zltZ0gEJ9GqU4DPbb2PvXzpJ1yywP0MsTJFF_S35gnNr0kyFPX0VdlHmqUVVcUhGz0yxDNl9VaZPHtPaUZR3SMAIcV7Hwdw1fFXcwDY_UTBP3r3FIDmNXGmz37G9TeJTKvDh14cZo7UIeb0ZVydHaKO6jh9JWfB-4g_hw_nxBtE"/>
+</div>
+</header>
+<div class="flex pt-16 h-screen">
+<!-- SideNavBar -->
+<nav class="bg-surface-container-lowest dark:bg-surface-container text-primary dark:text-primary-fixed font-body-md text-body-md h-screen w-64 border-r-2 border-primary-container shadow-[4px_0px_20px_rgba(0,0,0,0.05)] hidden lg:flex flex-col h-screen fixed left-0 top-16 p-4 z-40 overflow-y-auto pb-24">
+<div class="flex items-center gap-4 mb-8 p-2">
+<img alt="Student ID Card" class="w-12 h-12 rounded bg-surface-container-high" data-alt="A highly detailed close-up of a fictional student ID card from 'Campus Survival Simulator'. The card features a clear portrait of the player character, the text 'Student ID #2024', and subtle university branding in navy and gold. The style should be clean, modern corporate with a slight game-like tactile feel, resting slightly angled as if on a desk." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAeqFZ7hV8P_triPFJVYlVWLmDFFDA3RcjN6FwrpsIoNC1xvp36xXksRks7NhKFrnM2tT22Xyzo685d1D9QwXDkIEt7qEA8vtaYIprLqNZ4N65zTniKz-tapJhL5Wx-tHKHw0RiRmmiAXjb6uKPBAsXUc0PMKtg9hNYx2b3SCwOz6J9GFpuBhjC9pFZ2QyNKuz4g_tLNbEfL_NwvYqg9tyvydtUZvd08n43PSGdrVEQMRu8NJv6WiDjkaoTk2gAg2nuqT6JL_5Vqfc"/>
+<div>
+<h3 class="font-bold text-on-surface">Student ID #2024</h3>
+<p class="font-label-sm text-on-surface-variant">GPA: 3.8 | Senior</p>
+</div>
+</div>
+<div class="flex flex-col gap-2 flex-grow">
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-lg hover:translate-x-1 transition-transform active:scale-95 transition-all" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+                    Dashboard
+                </a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-lg hover:translate-x-1 transition-transform active:scale-95 transition-all" href="#">
+<span class="material-symbols-outlined">calendar_today</span>
+                    Schedule
+                </a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-lg hover:translate-x-1 transition-transform active:scale-95 transition-all" href="#">
+<span class="material-symbols-outlined">menu_book</span>
+                    Study
+                </a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-lg hover:translate-x-1 transition-transform active:scale-95 transition-all" href="#">
+<span class="material-symbols-outlined">groups</span>
+                    Social
+                </a>
+<a class="flex items-center gap-3 px-4 py-3 bg-secondary-container text-on-secondary-container rounded-lg font-bold shadow-[2px_2px_0px_0px_rgba(0,0,0,0.1)] hover:translate-x-1 transition-transform active:scale-95 transition-all" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">analytics</span>
+                    Stats
+                </a>
+</div>
+<div class="mt-auto flex flex-col gap-2 pt-4 border-t border-outline-variant">
+<button class="w-full bg-primary text-on-primary py-2 rounded-lg font-bold shadow-[0px_2px_0px_0px_rgba(0,0,0,0.2)] active:shadow-none active:translate-y-[2px] transition-all mb-4">Study Now</button>
+<a class="flex items-center gap-3 px-4 py-2 text-on-surface-variant hover:bg-surface-container-high rounded-lg" href="#">
+<span class="material-symbols-outlined">settings</span>
+                    Settings
+                </a>
+<a class="flex items-center gap-3 px-4 py-2 text-on-surface-variant hover:bg-surface-container-high rounded-lg" href="#">
+<span class="material-symbols-outlined">help_outline</span>
+                    Support
+                </a>
+</div>
+</nav>
+<!-- Main Content -->
+<main class="flex-1 lg:ml-64 p-margin-mobile md:p-margin-desktop overflow-y-auto relative pb-24 lg:pb-margin-desktop">
+<div class="max-w-[1024px] mx-auto space-y-8">
+<!-- Page Header -->
+<div>
+<h1 class="font-display-lg text-primary mb-2">Ringkasan Semester 1</h1>
+<p class="text-on-surface-variant font-body-lg">Analisis performa akademis dan kehidupan kampusmu.</p>
+</div>
+<!-- Top Summary Cards -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+<div class="bg-surface-container-lowest p-6 rounded-lg shadow-[0px_4px_20px_rgba(0,0,0,0.05)] relative overflow-hidden flex flex-col items-center text-center">
+<div class="notebook-spine"></div>
+<span class="text-4xl mb-2">🎓</span>
+<p class="font-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Final GPA</p>
+<p class="font-headline-md text-primary font-bold">3.82</p>
+</div>
+<div class="bg-surface-container-lowest p-6 rounded-lg shadow-[0px_4px_20px_rgba(0,0,0,0.05)] relative overflow-hidden flex flex-col items-center text-center border border-error-container">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-error"></div>
+<span class="text-4xl mb-2">😵</span>
+<p class="font-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Max Stress</p>
+<p class="font-headline-md text-error font-bold">85%</p>
+</div>
+<div class="bg-surface-container-lowest p-6 rounded-lg shadow-[0px_4px_20px_rgba(0,0,0,0.05)] relative overflow-hidden flex flex-col items-center text-center">
+<div class="notebook-spine"></div>
+<span class="text-4xl mb-2">💰</span>
+<p class="font-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Final Balance</p>
+<p class="font-headline-md text-primary font-bold">Rp 2.5M</p>
+</div>
+<div class="bg-surface-container-lowest p-6 rounded-lg shadow-[0px_4px_20px_rgba(0,0,0,0.05)] relative overflow-hidden flex flex-col items-center text-center">
+<div class="notebook-spine"></div>
+<span class="text-4xl mb-2">🤝</span>
+<p class="font-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Relations</p>
+<p class="font-headline-md text-primary font-bold">75/100</p>
+</div>
+</div>
+<!-- Charts Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<!-- Left Column (Line Charts) -->
+<div class="lg:col-span-2 space-y-6">
+<div class="bg-surface-container-lowest p-6 rounded-lg shadow-[0px_4px_20px_rgba(0,0,0,0.05)] relative">
+<div class="notebook-spine"></div>
+<h3 class="font-headline-md text-primary mb-4 border-b border-outline-variant pb-2">GPA &amp; Stress Progression</h3>
+<div class="h-64 w-full">
+<canvas id="progressionChart"></canvas>
+</div>
+</div>
+</div>
+<!-- Right Column (Pie Chart) -->
+<div class="bg-surface-container-lowest p-6 rounded-lg shadow-[0px_4px_20px_rgba(0,0,0,0.05)] relative flex flex-col">
+<div class="notebook-spine"></div>
+<h3 class="font-headline-md text-primary mb-4 border-b border-outline-variant pb-2">Time Distribution</h3>
+<div class="h-48 w-full flex-grow flex items-center justify-center relative">
+<canvas id="timeChart"></canvas>
+</div>
+<div class="mt-4 grid grid-cols-2 gap-2 font-label-sm">
+<div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-primary"></span> Belajar (35%)</div>
+<div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-secondary-container"></span> Tugas (25%)</div>
+<div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-outline"></span> Tidur (20%)</div>
+<div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-tertiary-container"></span> Org. (10%)</div>
+<div class="flex items-center gap-2 col-span-2"><span class="w-3 h-3 rounded-full bg-error-container"></span> Hiburan (10%)</div>
+</div>
+</div>
+</div>
+<!-- Personality Analysis & Timeline -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+<!-- Personality Card -->
+<div class="bg-surface-container-lowest p-8 rounded-lg shadow-[0px_4px_20px_rgba(0,0,0,0.05)] relative overflow-hidden border-2 border-secondary-container">
+<div class="absolute -right-10 -top-10 w-32 h-32 bg-secondary-container rounded-full opacity-20 blur-xl"></div>
+<h3 class="font-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Student Personality Analysis</h3>
+<h2 class="font-display-lg-mobile text-primary mb-4">Mahasiswa Ambisius</h2>
+<p class="text-on-surface mb-6">Berdasarkan statistik semester ini, kamu teridentifikasi sebagai "Mahasiswa Ambisius". Frekuensi belajarmu sangat tinggi dan berhasil mencapai GPA target, meskipun tingkat stres sering menyentuh batas kritis selama masa ujian.</p>
+<div class="bg-surface-container-low p-4 rounded border border-outline-variant border-dashed">
+<p class="font-label-sm text-on-surface-variant mb-2">Rekomendasi Semester Depan:</p>
+<ul class="list-disc list-inside text-sm text-on-surface space-y-1">
+<li>Tingkatkan waktu tidur minimal 6 jam.</li>
+<li>Ikuti minimal 1 kegiatan hiburan per minggu untuk menurunkan stres.</li>
+</ul>
+</div>
+</div>
+<!-- Timeline -->
+<div class="bg-surface-container-lowest p-6 rounded-lg shadow-[0px_4px_20px_rgba(0,0,0,0.05)] relative">
+<div class="notebook-spine"></div>
+<h3 class="font-headline-md text-primary mb-6 border-b border-outline-variant pb-2">Important Events</h3>
+<div class="relative border-l-2 border-outline-variant ml-4 space-y-6 pb-4">
+<div class="relative pl-6">
+<span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-secondary-container border-2 border-surface-container-lowest"></span>
+<p class="font-label-sm text-on-surface-variant">Week 2</p>
+<p class="font-bold text-on-surface">Lolos Seleksi Beasiswa</p>
+<p class="text-sm text-on-surface-variant">+ Rp 2.000.000, +20 Motivation</p>
+</div>
+<div class="relative pl-6">
+<span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-error border-2 border-surface-container-lowest"></span>
+<p class="font-label-sm text-on-surface-variant">Week 8 (Midterms)</p>
+<p class="font-bold text-on-surface">Laptop Rusak Mendadak</p>
+<p class="text-sm text-error">- Rp 800.000, +40 Stress</p>
+</div>
+<div class="relative pl-6">
+<span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-primary border-2 border-surface-container-lowest"></span>
+<p class="font-label-sm text-on-surface-variant">Week 14</p>
+<p class="font-bold text-on-surface">Presentasi Proyek Akhir Sempurna</p>
+<p class="text-sm text-on-surface-variant">+30 Relations, A Grade secured</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="flex flex-wrap gap-4 pt-6 border-t border-outline-variant justify-end">
+<button class="px-6 py-3 rounded-lg font-bold border-2 border-primary text-primary hover:bg-surface-container-high transition-colors">Lihat Achievement</button>
+<button class="px-6 py-3 rounded-lg font-bold bg-surface-container-high text-on-surface hover:bg-surface-variant transition-colors">Kembali ke Dashboard</button>
+<button class="px-6 py-3 rounded-lg font-bold bg-primary text-on-primary shadow-[0px_4px_0px_0px_rgba(0,30,43,1)] hover:translate-y-[2px] hover:shadow-[0px_2px_0px_0px_rgba(0,30,43,1)] active:shadow-none active:translate-y-[4px] transition-all">Akhiri Semester</button>
+</div>
+</div>
+</main>
+</div>
+<!-- BottomNavBar (Mobile) -->
+<nav class="bg-surface dark:bg-surface-dim font-label-sm text-label-sm-mobile shadow-[0_-4px_10px_rgba(0,0,0,0.05)] border-t-2 border-outline-variant bg-surface lg:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-2 bg-surface docked full-width bottom-0 rounded-t-xl">
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-variant/50 active:scale-90 transition-transform duration-150 p-2 rounded-lg" href="#">
+<span class="material-symbols-outlined mb-1">home</span>
+            Hub
+        </a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-variant/50 active:scale-90 transition-transform duration-150 p-2 rounded-lg" href="#">
+<span class="material-symbols-outlined mb-1">book</span>
+            Classes
+        </a>
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-xl px-4 py-1 active:scale-90 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">analytics</span>
+            Stats
+        </a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-variant/50 active:scale-90 transition-transform duration-150 p-2 rounded-lg" href="#">
+<span class="material-symbols-outlined mb-1">person</span>
+            Profile
+        </a>
+</nav>
+<script>
+        // Chart.js Configurations
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // Shared styling variables matching the tailwind theme
+            const colorPrimary = '#00475e';
+            const colorSecondary = '#fdc82e';
+            const colorError = '#ba1a1a';
+            const colorOutline = '#c0c8cd';
+            const colorSurfaceContainer = '#f3f3f3';
+
+            // 1. Progression Line Chart (GPA & Stress)
+            const ctxProgression = document.getElementById('progressionChart').getContext('2d');
+            new Chart(ctxProgression, {
+                type: 'line',
+                data: {
+                    labels: ['W1', 'W2', 'W4', 'W6', 'W8', 'W10', 'W12', 'W14', 'W16'],
+                    datasets: [
+                        {
+                            label: 'GPA (Scale 4.0)',
+                            data: [3.0, 3.1, 3.25, 3.4, 3.3, 3.5, 3.65, 3.75, 3.82],
+                            borderColor: colorPrimary,
+                            backgroundColor: colorPrimary,
+                            borderWidth: 3,
+                            tension: 0.3,
+                            yAxisID: 'y',
+                        },
+                        {
+                            label: 'Stress Level (%)',
+                            data: [20, 35, 45, 60, 85, 50, 70, 80, 40],
+                            borderColor: colorError,
+                            backgroundColor: colorError,
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            tension: 0.4,
+                            yAxisID: 'y1',
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { family: 'JetBrains Mono', size: 10 }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: colorSurfaceContainer }
+                        },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            min: 2.0,
+                            max: 4.0,
+                            title: { display: true, text: 'GPA' },
+                            grid: { color: colorSurfaceContainer }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            min: 0,
+                            max: 100,
+                            title: { display: true, text: 'Stress %' },
+                            grid: { drawOnChartArea: false }
+                        }
+                    }
+                }
+            });
+
+            // 2. Time Distribution Pie Chart
+            const ctxTime = document.getElementById('timeChart').getContext('2d');
+            new Chart(ctxTime, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Belajar', 'Tugas', 'Tidur', 'Organisasi', 'Hiburan'],
+                    datasets: [{
+                        data: [35, 25, 20, 10, 10],
+                        backgroundColor: [
+                            colorPrimary,
+                            colorSecondary,
+                            '#70787d', // outline
+                            '#006458', // tertiary-container
+                            '#ffdad6'  // error-container
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { display: false } // Hidden in favor of custom HTML legend
+                    }
+                }
+            });
+        });
+    </script>
+</body></html>
